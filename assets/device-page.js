@@ -4,7 +4,7 @@
 // log, see improv-detect.js) -> offer the right action -> install with
 // esptool-js (flasher.js) -> check the version the controller reports.
 
-import { installFirmware, flashVoltageFix } from './flasher.js?v=20261201b';
+import { installFirmware, checkFlashVoltage, fixFlashVoltageAndInstall } from './flasher.js?v=20261201c';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = (k) => (window.__T__ ? window.__T__(k) : k);
@@ -36,7 +36,6 @@ export function startFlow(cfg) {
   let port = null;
   let state = { kind: 'empty' };
   let resetChoice = false; // false = keep settings
-  let notice = null;       // i18n key of a one-off line under the next state
 
   const busy = () => state.kind === 'detecting' || state.kind === 'installing';
   const target = () => (manifest && manifest.version ? manifest.version : '?');
@@ -77,7 +76,6 @@ export function startFlow(cfg) {
   async function check(p) {
     port = p;
     resetChoice = false;
-    notice = null;
     setState({ kind: 'detecting' });
     const next = stateFromResult(await identify(p));
     if (next.kind === 'flashUnreadable') {
@@ -97,7 +95,7 @@ export function startFlow(cfg) {
     }
     setState({ kind: 'detecting' });
     try {
-      const r = await flashVoltageFix({ port, burn: false });
+      const r = await checkFlashVoltage({ port });
       setState(r.result === 'fixable'
         ? { kind: 'flashVoltage', detail: r.detail }
         : { kind: 'flashUnreadable', detail: r.detail });
@@ -106,26 +104,34 @@ export function startFlow(cfg) {
     }
   }
 
+  // Burn, restart straight into the bootloader and install, in one go
+  // (fixFlashVoltageAndInstall() in flasher.js says why in one go).
   async function fixFlashVoltage() {
-    setState({ kind: 'installing', stage: 'fixing' });
+    if (!manifest) return;
+    const version = target();
+    setState({ kind: 'installing', stage: 'connecting' });
     let r;
     try {
-      r = await flashVoltageFix({ port, burn: true });
+      r = await fixFlashVoltageAndInstall({
+        port,
+        manifestUrl: cfg.manifestUrl,
+        manifest,
+        onProgress: (p) => setState({ kind: 'installing', ...p }),
+      });
     } catch (err) {
-      setState({ kind: 'flashUnreadable', detail: err.message || String(err) });
+      if (err.code === 'flashUnreadable' || err.code === 'efuse') {
+        setState({ kind: 'flashUnreadable', detail: err.message || String(err) });
+      } else {
+        setState({ kind: 'installError', code: err.code || 'write', message: err.message || String(err) });
+      }
       return;
     }
-    if (r.result !== 'burned' && r.result !== 'ok') {
+    if (r.result === 'installed') {
+      await verify(version, { resetSettings: false, factory: true });
+    } else if (r.result === 'ok') {
+      await check(port); // the flash answers after all: the usual flow
+    } else {
       setState({ kind: 'flashUnreadable', detail: r.detail });
-      return;
-    }
-    // The new voltage applies from the reset flashVoltageFix() ended with;
-    // look at the controller again as if it had just been plugged in.
-    await sleep(500);
-    await check(port);
-    if (state.kind !== 'flashUnreadable' && state.kind !== 'flashVoltage') {
-      notice = 'flow.flashVoltage.fixed';
-      render();
     }
   }
 
@@ -165,7 +171,11 @@ export function startFlow(cfg) {
       return;
     }
 
-    // Ask the freshly started firmware for its version.
+    await verify(version, { resetSettings, factory });
+  }
+
+  // Ask the freshly started firmware for its version.
+  async function verify(version, { resetSettings, factory }) {
     setState({ kind: 'installing', stage: 'verifying' });
     await sleep(1000);
     const result = await identify(port);
@@ -363,7 +373,7 @@ export function startFlow(cfg) {
         title.textContent = T('flow.flashVoltage.title');
         desc.innerHTML = `${T('flow.flashVoltage.description')}
           <span class="flow-error-detail">${T('flow.flashVoltage.service')}${state.detail ? ` (${esc(state.detail)})` : ''}</span>`;
-        primary.textContent = T('flow.flashVoltage.button');
+        primary.textContent = T('flow.flashVoltage.button').replace('{version}', `v${v}`);
         differentBtn.hidden = false;
         break;
 
@@ -375,11 +385,6 @@ export function startFlow(cfg) {
         primary.textContent = T('flow.noResponse.retryButton');
         differentBtn.hidden = false;
         break;
-    }
-
-    if (notice) {
-      tip.innerHTML = T(notice);
-      tip.hidden = false;
     }
   }
 
