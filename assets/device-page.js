@@ -4,7 +4,7 @@
 // log, see improv-detect.js) -> offer the right action -> install with
 // esptool-js (flasher.js) -> check the version the controller reports.
 
-import { installFirmware, checkFlashVoltage, fixFlashVoltageAndInstall } from './flasher.js?v=20261201d';
+import { installFirmware, checkFlashVoltage, fixFlashVoltageAndInstall } from './flasher.js?v=20261201e';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = (k) => (window.__T__ ? window.__T__(k) : k);
@@ -17,8 +17,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 //   settingsKeys      i18n keys of the settings this device keeps
 //   manifestUrl       URL of this device's manifest.json
 //   flashVoltageFix   true: a controller whose flash doesn't answer is
-//                     checked for the unburned flash voltage eFuse, and the
-//                     page offers to burn it (Switch Controller)
+//                     checked for the unburned flash voltage eFuse; one that
+//                     has it is offered the usual install of a new controller,
+//                     which burns it first (Switch Controller)
 export function startFlow(cfg) {
   const el = (id) => document.getElementById(id);
   const panel = el('flow-panel');
@@ -87,7 +88,8 @@ export function startFlow(cfg) {
 
   // ---- flash voltage eFuse ---------------------------------------------------
   // The flash doesn't answer. On pages that allow it, see whether it is the
-  // unburned flash voltage eFuse, which the page can fix.
+  // unburned flash voltage eFuse, which the page can fix. To the customer that
+  // is a new controller like any other: the install burns the eFuse first.
   async function diagnoseFlash(detail) {
     if (!cfg.flashVoltageFix) {
       setState({ kind: 'flashUnreadable', detail });
@@ -97,7 +99,7 @@ export function startFlow(cfg) {
     try {
       const r = await checkFlashVoltage({ port });
       setState(r.result === 'fixable'
-        ? { kind: 'flashVoltage', detail: r.detail }
+        ? { kind: 'blank', flashVoltage: true }
         : { kind: 'flashUnreadable', detail: r.detail });
     } catch (err) {
       setState({ kind: 'flashUnreadable', detail: detail || err.message || String(err) });
@@ -116,7 +118,9 @@ export function startFlow(cfg) {
         port,
         manifestUrl: cfg.manifestUrl,
         manifest,
-        onProgress: (p) => setState({ kind: 'installing', ...p }),
+        // Burning the eFuse shows as preparing the controller, like the
+        // erase that follows it.
+        onProgress: (p) => setState({ kind: 'installing', ...p, stage: p.stage === 'fixing' ? 'erasing' : p.stage }),
       });
     } catch (err) {
       if (err.code === 'flashUnreadable' || err.code === 'efuse') {
@@ -148,6 +152,10 @@ export function startFlow(cfg) {
   // ---- install ------------------------------------------------------------
   async function install() {
     if (!manifest) return;
+    if (state.flashVoltage) {
+      await fixFlashVoltage();
+      return;
+    }
     const resetSettings = hasFirmwareToKeep() && resetChoice;
     const eraseAll = state.kind === 'foreign';
     const factory = state.kind === 'blank' || eraseAll;
@@ -280,9 +288,11 @@ export function startFlow(cfg) {
         differentBtn.hidden = false;
         break;
 
-      // Empty chip, or the program the chip maker ships on the module: to the
-      // customer both mean "the software isn't installed yet". A foreign
-      // program is erased first (install() sets eraseAll).
+      // Empty chip, the program the chip maker ships on the module, or a new
+      // Switch Controller whose flash voltage eFuse isn't burned yet: to the
+      // customer all mean "the software isn't installed yet". A foreign
+      // program is erased first (install() sets eraseAll), the eFuse burned
+      // first (fixFlashVoltage()).
       case 'blank':
       case 'foreign':
         visual.innerHTML = icon('✦', 'ok');
@@ -366,17 +376,6 @@ export function startFlow(cfg) {
         differentBtn.hidden = false;
         break;
 
-      // The flash is fine but gets the wrong voltage until one eFuse is
-      // burned (see flasher.js). The page can do it; it is permanent.
-      case 'flashVoltage':
-        visual.innerHTML = icon('🔧', 'warn');
-        title.textContent = T('flow.flashVoltage.title');
-        desc.innerHTML = `${T('flow.flashVoltage.description')}
-          <span class="flow-error-detail">${T('flow.flashVoltage.service')}${state.detail ? ` (${esc(state.detail)})` : ''}</span>`;
-        primary.textContent = T('flow.flashVoltage.button').replace('{version}', `v${v}`);
-        differentBtn.hidden = false;
-        break;
-
       case 'installError':
         visual.innerHTML = icon('⚠', 'error');
         title.textContent = T('flow.installError.title');
@@ -398,9 +397,6 @@ export function startFlow(cfg) {
       case 'foreign':
       case 'legacy':
         await install();
-        break;
-      case 'flashVoltage':
-        await fixFlashVoltage();
         break;
       case 'noResponse':
       case 'installError':
