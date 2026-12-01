@@ -1,0 +1,1 @@
+- Updates über diese Seite funktionieren jetzt jedes Mal. Wenn du ein Update startest, wechselt der Controller selbst in den Installationsmodus, statt sich auf einen USB-Reset zu verlassen, der bei diesem Controller oft nicht klappte. Du merkst es ab dem nächsten Update nach diesem.

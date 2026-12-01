@@ -1,16 +1,28 @@
 {
-  "current": "4",
+  "current": "5",
   "versions": [
+    {
+      "version": "5",
+      "date": "2026-12-01",
+      "changelog": {
+        "en": "- Updates from this page now work every time. When you start an update, the controller switches itself into install mode instead of relying on a USB reset that this controller often missed. You'll notice it from the next update after this one.\n",
+        "pl": "- Aktualizacje z tej strony dzia\u0142aj\u0105 teraz za ka\u017cdym razem. Po rozpocz\u0119ciu aktualizacji kontroler sam prze\u0142\u0105cza si\u0119 w tryb instalacji, zamiast polega\u0107 na resecie przez USB, kt\u00f3ry u tego kontrolera cz\u0119sto zawodzi\u0142. Zobaczysz to przy kolejnej aktualizacji po tej.\n",
+        "de": "- Updates \u00fcber diese Seite funktionieren jetzt jedes Mal. Wenn du ein Update startest, wechselt der Controller selbst in den Installationsmodus, statt sich auf einen USB-Reset zu verlassen, der bei diesem Controller oft nicht klappte. Du merkst es ab dem n\u00e4chsten Update nach diesem.\n",
+        "fr": "- Les mises \u00e0 jour depuis cette page fonctionnent d\u00e9sormais \u00e0 chaque fois. Quand vous lancez une mise \u00e0 jour, le contr\u00f4leur passe de lui-m\u00eame en mode installation, au lieu de d\u00e9pendre d'une r\u00e9initialisation par USB que ce contr\u00f4leur manquait souvent. Vous le remarquerez d\u00e8s la prochaine mise \u00e0 jour apr\u00e8s celle-ci.\n",
+        "es": "- Las actualizaciones desde esta p\u00e1gina ahora funcionan siempre. Al iniciar una actualizaci\u00f3n, el controlador pasa por s\u00ed mismo al modo de instalaci\u00f3n, en lugar de depender de un reinicio por USB que este controlador a menudo no captaba. Lo notar\u00e1s a partir de la pr\u00f3xima actualizaci\u00f3n despu\u00e9s de esta.\n",
+        "nl": "- Updates via deze pagina werken nu elke keer. Wanneer je een update start, schakelt de controller zelf over naar de installatiemodus, in plaats van te vertrouwen op een USB-reset die deze controller vaak miste. Je merkt het vanaf de volgende update na deze.\n"
+      }
+    },
     {
       "version": "4",
       "date": "2026-09-25",
       "changelog": {
-        "en": "- Larger networks: when the controller is the first device paired with the remote, it now accepts up to 9 devices in one network, as described in the manual. Versions 1\u20133 stopped accepting new devices after 3.\n",
-        "pl": "- Wi\u0119ksze sieci: gdy kontroler jest pierwszym urz\u0105dzeniem sparowanym z pilotem, przyjmuje teraz do 9 urz\u0105dze\u0144 w jednej sieci, tak jak opisuje instrukcja. Wersje 1\u20133 przestawa\u0142y przyjmowa\u0107 nowe urz\u0105dzenia po 3.\n",
         "de": "- Gr\u00f6\u00dfere Netzwerke: Wenn der Controller das erste mit der Fernbedienung gekoppelte Ger\u00e4t ist, nimmt er jetzt bis zu 9 Ger\u00e4te in einem Netzwerk auf, wie in der Anleitung beschrieben. Die Versionen 1\u20133 haben nach 3 Ger\u00e4ten keine weiteren mehr angenommen.\n",
-        "fr": "- R\u00e9seaux plus grands : lorsque le contr\u00f4leur est le premier appareil appair\u00e9 avec la t\u00e9l\u00e9commande, il accepte d\u00e9sormais jusqu'\u00e0 9 appareils dans un m\u00eame r\u00e9seau, comme d\u00e9crit dans le manuel. Les versions 1 \u00e0 3 n'acceptaient plus de nouveaux appareils au-del\u00e0 de 3.\n",
         "es": "- Redes m\u00e1s grandes: cuando el controlador es el primer dispositivo emparejado con el mando, ahora acepta hasta 9 dispositivos en una misma red, tal como se describe en el manual. Las versiones 1\u20133 dejaban de aceptar nuevos dispositivos a partir de 3.\n",
-        "nl": "- Grotere netwerken: wanneer de controller het eerste apparaat is dat met de afstandsbediening is gekoppeld, accepteert hij nu tot 9 apparaten in \u00e9\u00e9n netwerk, zoals beschreven in de handleiding. Versies 1\u20133 accepteerden na 3 apparaten geen nieuwe meer.\n"
+        "fr": "- R\u00e9seaux plus grands : lorsque le contr\u00f4leur est le premier appareil appair\u00e9 avec la t\u00e9l\u00e9commande, il accepte d\u00e9sormais jusqu'\u00e0 9 appareils dans un m\u00eame r\u00e9seau, comme d\u00e9crit dans le manuel. Les versions 1 \u00e0 3 n'acceptaient plus de nouveaux appareils au-del\u00e0 de 3.\n",
+        "en": "- Larger networks: when the controller is the first device paired with the remote, it now accepts up to 9 devices in one network, as described in the manual. Versions 1\u20133 stopped accepting new devices after 3.\n",
+        "nl": "- Grotere netwerken: wanneer de controller het eerste apparaat is dat met de afstandsbediening is gekoppeld, accepteert hij nu tot 9 apparaten in \u00e9\u00e9n netwerk, zoals beschreven in de handleiding. Versies 1\u20133 accepteerden na 3 apparaten geen nieuwe meer.\n",
+        "pl": "- Wi\u0119ksze sieci: gdy kontroler jest pierwszym urz\u0105dzeniem sparowanym z pilotem, przyjmuje teraz do 9 urz\u0105dze\u0144 w jednej sieci, tak jak opisuje instrukcja. Wersje 1\u20133 przestawa\u0142y przyjmowa\u0107 nowe urz\u0105dzenia po 3.\n"
       }
     },
     {

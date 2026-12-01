@@ -1,0 +1,1 @@
+- Les mises à jour depuis cette page fonctionnent désormais à chaque fois. Quand vous lancez une mise à jour, le contrôleur passe de lui-même en mode installation, au lieu de dépendre d'une réinitialisation par USB que ce contrôleur manquait souvent. Vous le remarquerez dès la prochaine mise à jour après celle-ci.

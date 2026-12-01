@@ -1,0 +1,1 @@
+- Las actualizaciones desde esta página ahora funcionan siempre. Al iniciar una actualización, el controlador pasa por sí mismo al modo de instalación, en lugar de depender de un reinicio por USB que este controlador a menudo no captaba. Lo notarás a partir de la próxima actualización después de esta.

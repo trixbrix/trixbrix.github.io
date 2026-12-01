@@ -1,0 +1,1 @@
+- Aktualizacje z tej strony działają teraz za każdym razem. Po rozpoczęciu aktualizacji kontroler sam przełącza się w tryb instalacji, zamiast polegać na resecie przez USB, który u tego kontrolera często zawodził. Zobaczysz to przy kolejnej aktualizacji po tej.

@@ -1,0 +1,1 @@
+- Updates via deze pagina werken nu elke keer. Wanneer je een update start, schakelt de controller zelf over naar de installatiemodus, in plaats van te vertrouwen op een USB-reset die deze controller vaak miste. Je merkt het vanaf de volgende update na deze.

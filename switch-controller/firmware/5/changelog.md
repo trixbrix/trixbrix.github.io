@@ -1,0 +1,1 @@
+- Updates from this page now work every time. When you start an update, the controller switches itself into install mode instead of relying on a USB reset that this controller often missed. You'll notice it from the next update after this one.
