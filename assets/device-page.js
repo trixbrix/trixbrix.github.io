@@ -4,7 +4,7 @@
 // log, see improv-detect.js) -> offer the right action -> install with
 // esptool-js (flasher.js) -> check the version the controller reports.
 
-import { installFirmware, checkFlashVoltage, fixFlashVoltageAndInstall } from './flasher.js?v=20261201c';
+import { installFirmware, checkFlashVoltage, fixFlashVoltageAndInstall } from './flasher.js?v=20261201d';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = (k) => (window.__T__ ? window.__T__(k) : k);

@@ -30,8 +30,28 @@ const isSilentFlash = (id) => id === 0xffffff || id === 0;
 // The usual auto-reset circuit: DTR asserted (true) pulls IO0 low only while
 // RTS is not, RTS asserted pulls EN low only while DTR is not.
 
+// A Transport that leaves an open port as it is: ESPLoader.main() opens the
+// port and starts reading, which here may have happened already, with IO0
+// held low on that port (closing it would let go of DTR, and so of IO0).
+class OpenTransport extends Transport {
+  async connect(baud, options) {
+    if (this.device.readable) return;
+    await super.connect(baud, options);
+  }
+
+  async readLoop() {
+    if (this.reading) return;
+    this.reading = true;
+    try {
+      await super.readLoop();
+    } finally {
+      this.reading = false;
+    }
+  }
+}
+
 function newLoader(port) {
-  const transport = new Transport(port);
+  const transport = new OpenTransport(port);
   const esploader = new ESPLoader({ transport, baudrate: 115200, enableTracing: false });
   return { transport, esploader };
 }
@@ -44,6 +64,21 @@ async function connect(esploader) {
   } catch (err) {
     throw new FlashError('connect', errText(err));
   }
+}
+
+// The chip has just restarted into the ROM bootloader on its own: sync with
+// it without a reset, then the same as connect(). The stub went with the
+// restart. Resolves to the flash ID.
+async function syncAfterRestart(esploader) {
+  await sleep(600);
+  esploader.IS_STUB = false;
+  esploader.syncStubDetected = false;
+  try {
+    await esploader.main('no_reset');
+  } catch (err) {
+    throw new FlashError('connect', `no bootloader after the restart: ${errText(err)}`);
+  }
+  return (await esploader.readFlashId()) & 0xffffff;
 }
 
 // Always leave the chip running its firmware, even after a failed connect left
@@ -92,19 +127,108 @@ async function restartIntoDownload(esploader) {
   await esploader.writeReg(RTC_WDT.CONFIG1, RTC_WDT_TICKS);
   await esploader.writeReg(RTC_WDT.CONFIG0, RTC_WDT_CONFIG0);
   await esploader.writeReg(RTC_WDT.FEED, (1 << 31) >>> 0);
-  await sleep(600);
+  return syncAfterRestart(esploader);
+}
 
-  // The stub went with the reset; sync with the ROM again, without a reset of
-  // our own (esptool-js 0.6.1 internals, the version pinned above).
-  esploader.IS_STUB = false;
-  esploader.syncStubDetected = false;
-  let result;
-  for (let i = 0; i < 5 && result !== 'success'; i++) {
-    result = await esploader._connectAttempt('no_reset', null);
+// ---- Ask our firmware to restart into the bootloader -----------------------
+//
+// The same restart, done by the firmware (v5 and later): an improv-serial RPC
+// of our own, 0xB0, which it acks and then fires the RTC watchdog with the
+// "RTC reset" action (src/improv/improv_handler.cpp in the firmware repo).
+// IO0 is held low first, with DTR alone: EN is low only at DTR released and
+// RTS asserted, so no step on the way resets the chip. Older firmware answers
+// the unknown RPC with an improv error, anything else not at all.
+
+const IMPROV_TYPE_ERROR_STATE = 0x02;
+const IMPROV_TYPE_RPC = 0x03;
+const IMPROV_TYPE_RPC_RESPONSE = 0x04;
+const IMPROV_ERROR_UNKNOWN_RPC = 0x02;
+const RPC_REBOOT_TO_BOOTLOADER = 0xb0;
+const BOOTLOADER_ASK_AT = [0, 400, 1200];  // ms; the firmware may still be starting
+const BOOTLOADER_ASK_TIMEOUT = 2500;
+
+function improvFrame(type, data) {
+  const frame = [0x49, 0x4d, 0x50, 0x52, 0x4f, 0x56, 1, type, data.length, ...data];
+  frame.push(frame.reduce((sum, b) => sum + b, 0) & 0xff);
+  return new Uint8Array(frame);
+}
+
+// Whether buf holds a checksummed improv frame that wanted(type, data) accepts.
+function hasImprovFrame(buf, wanted) {
+  for (let start = 0; start + 10 <= buf.length; start++) {
+    if (buf[start] !== 0x49 || buf[start + 1] !== 0x4d || buf[start + 2] !== 0x50
+      || buf[start + 3] !== 0x52 || buf[start + 4] !== 0x4f || buf[start + 5] !== 0x56) continue;
+    const len = buf[start + 8];
+    const end = start + 9 + len;
+    if (end >= buf.length) continue;
+    let sum = 0;
+    for (let i = start; i < end; i++) sum += buf[i];
+    if ((sum & 0xff) === buf[end] && wanted(buf[start + 7], buf.slice(start + 9, end))) return true;
   }
-  if (result !== 'success') throw new FlashError('connect', `no bootloader after the RTC restart: ${result}`);
-  await esploader.runStub();
-  return (await esploader.readFlashId()) & 0xffffff;
+  return false;
+}
+
+// Opens the port, holds IO0 low and asks. Resolves to 'restarting' (acked:
+// the chip comes back in the bootloader, IO0 still held), 'refused' (an improv
+// error: firmware without the command) or 'silent'. The port stays open.
+async function askForBootloader(transport) {
+  const port = transport.device;
+  await transport.connect(115200);
+  await transport.setDTR(true);
+  await transport.setRTS(false);
+
+  const request = improvFrame(IMPROV_TYPE_RPC, [RPC_REBOOT_TO_BOOTLOADER, 0]);
+  const reader = port.readable.getReader();
+  const start = Date.now();
+  let pending = null;
+  let buf = new Uint8Array(0);
+  let asked = 0;
+  try {
+    while (Date.now() - start < BOOTLOADER_ASK_TIMEOUT) {
+      if (asked < BOOTLOADER_ASK_AT.length && Date.now() - start >= BOOTLOADER_ASK_AT[asked]) {
+        const writer = port.writable.getWriter();
+        try { await writer.write(request); } finally { writer.releaseLock(); }
+        asked++;
+      }
+      if (!pending) pending = reader.read();
+      const r = await Promise.race([pending, sleep(50)]);
+      if (!r) continue;
+      pending = null;
+      if (r.done) break;
+      const next = new Uint8Array(buf.length + r.value.length);
+      next.set(buf);
+      next.set(r.value, buf.length);
+      buf = next;
+      if (hasImprovFrame(buf, (type, data) => type === IMPROV_TYPE_RPC_RESPONSE
+        && data[0] === RPC_REBOOT_TO_BOOTLOADER)) return 'restarting';
+      if (hasImprovFrame(buf, (type, data) => type === IMPROV_TYPE_ERROR_STATE
+        && data[0] === IMPROV_ERROR_UNKNOWN_RPC)) return 'refused';
+    }
+    return 'silent';
+  } finally {
+    try { await reader.cancel(); } catch {}
+    try { reader.releaseLock(); } catch {}
+  }
+}
+
+// Into the bootloader for an update: through the firmware when it can, else
+// through esptool-js's reset on the same port. Resolves to the flash ID.
+async function connectForUpdate(esploader) {
+  let answer = 'silent';
+  try {
+    answer = await askForBootloader(esploader.transport);
+  } catch (err) {
+    answer = `error: ${errText(err)}`;
+  }
+  console.info(`flasher: asked the firmware for the bootloader: ${answer}`);
+  if (answer === 'restarting') {
+    try {
+      return await syncAfterRestart(esploader);
+    } catch (err) {
+      console.info(`flasher: ${errText(err)}; trying the reset circuit`);
+    }
+  }
+  return connect(esploader);
 }
 
 // ---- Firmware ---------------------------------------------------------------
@@ -332,7 +456,7 @@ export async function installFirmware({ port, manifestUrl, manifest, resetSettin
   const { transport, esploader } = newLoader(port);
   try {
     onProgress({ stage: 'connecting' });
-    const flashId = await connect(esploader);
+    const flashId = await connectForUpdate(esploader);
     // A flash chip that doesn't answer reads back as all ones (or zeros).
     // On the Switch Controller this happens when GPIO12 is high at reset
     // (it senses USB power), which selects 1.8 V for a 3.3 V flash, until
