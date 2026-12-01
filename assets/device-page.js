@@ -4,7 +4,7 @@
 // log, see improv-detect.js) -> offer the right action -> install with
 // esptool-js (flasher.js) -> check the version the controller reports.
 
-import { installFirmware } from './flasher.js?v=20260925f';
+import { installFirmware, flashVoltageFix } from './flasher.js?v=20261201b';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const T = (k) => (window.__T__ ? window.__T__(k) : k);
@@ -16,6 +16,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 //   otherPages        { [improv firmware name]: { path, label } }
 //   settingsKeys      i18n keys of the settings this device keeps
 //   manifestUrl       URL of this device's manifest.json
+//   flashVoltageFix   true: a controller whose flash doesn't answer is
+//                     checked for the unburned flash voltage eFuse, and the
+//                     page offers to burn it (Switch Controller)
 export function startFlow(cfg) {
   const el = (id) => document.getElementById(id);
   const panel = el('flow-panel');
@@ -33,6 +36,7 @@ export function startFlow(cfg) {
   let port = null;
   let state = { kind: 'empty' };
   let resetChoice = false; // false = keep settings
+  let notice = null;       // i18n key of a one-off line under the next state
 
   const busy = () => state.kind === 'detecting' || state.kind === 'installing';
   const target = () => (manifest && manifest.version ? manifest.version : '?');
@@ -73,8 +77,56 @@ export function startFlow(cfg) {
   async function check(p) {
     port = p;
     resetChoice = false;
+    notice = null;
     setState({ kind: 'detecting' });
-    setState(stateFromResult(await identify(p)));
+    const next = stateFromResult(await identify(p));
+    if (next.kind === 'flashUnreadable') {
+      await diagnoseFlash();
+      return;
+    }
+    setState(next);
+  }
+
+  // ---- flash voltage eFuse ---------------------------------------------------
+  // The flash doesn't answer. On pages that allow it, see whether it is the
+  // unburned flash voltage eFuse, which the page can fix.
+  async function diagnoseFlash(detail) {
+    if (!cfg.flashVoltageFix) {
+      setState({ kind: 'flashUnreadable', detail });
+      return;
+    }
+    setState({ kind: 'detecting' });
+    try {
+      const r = await flashVoltageFix({ port, burn: false });
+      setState(r.result === 'fixable'
+        ? { kind: 'flashVoltage', detail: r.detail }
+        : { kind: 'flashUnreadable', detail: r.detail });
+    } catch (err) {
+      setState({ kind: 'flashUnreadable', detail: detail || err.message || String(err) });
+    }
+  }
+
+  async function fixFlashVoltage() {
+    setState({ kind: 'installing', stage: 'fixing' });
+    let r;
+    try {
+      r = await flashVoltageFix({ port, burn: true });
+    } catch (err) {
+      setState({ kind: 'flashUnreadable', detail: err.message || String(err) });
+      return;
+    }
+    if (r.result !== 'burned' && r.result !== 'ok') {
+      setState({ kind: 'flashUnreadable', detail: r.detail });
+      return;
+    }
+    // The new voltage applies from the reset flashVoltageFix() ended with;
+    // look at the controller again as if it had just been plugged in.
+    await sleep(500);
+    await check(port);
+    if (state.kind !== 'flashUnreadable' && state.kind !== 'flashVoltage') {
+      notice = 'flow.flashVoltage.fixed';
+      render();
+    }
   }
 
   async function pickAndCheck() {
@@ -106,7 +158,7 @@ export function startFlow(cfg) {
       });
     } catch (err) {
       if (err.code === 'flashUnreadable') {
-        setState({ kind: 'flashUnreadable', detail: err.message });
+        await diagnoseFlash(err.message);
       } else {
         setState({ kind: 'installError', code: err.code || 'write', message: err.message || String(err) });
       }
@@ -304,6 +356,17 @@ export function startFlow(cfg) {
         differentBtn.hidden = false;
         break;
 
+      // The flash is fine but gets the wrong voltage until one eFuse is
+      // burned (see flasher.js). The page can do it; it is permanent.
+      case 'flashVoltage':
+        visual.innerHTML = icon('🔧', 'warn');
+        title.textContent = T('flow.flashVoltage.title');
+        desc.innerHTML = `${T('flow.flashVoltage.description')}
+          <span class="flow-error-detail">${T('flow.flashVoltage.service')}${state.detail ? ` (${esc(state.detail)})` : ''}</span>`;
+        primary.textContent = T('flow.flashVoltage.button');
+        differentBtn.hidden = false;
+        break;
+
       case 'installError':
         visual.innerHTML = icon('⚠', 'error');
         title.textContent = T('flow.installError.title');
@@ -312,6 +375,11 @@ export function startFlow(cfg) {
         primary.textContent = T('flow.noResponse.retryButton');
         differentBtn.hidden = false;
         break;
+    }
+
+    if (notice) {
+      tip.innerHTML = T(notice);
+      tip.hidden = false;
     }
   }
 
@@ -325,6 +393,9 @@ export function startFlow(cfg) {
       case 'foreign':
       case 'legacy':
         await install();
+        break;
+      case 'flashVoltage':
+        await fixFlashVoltage();
         break;
       case 'noResponse':
       case 'installError':
