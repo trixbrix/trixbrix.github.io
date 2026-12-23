@@ -20,6 +20,11 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 //                     checked for the unburned flash voltage eFuse; one that
 //                     has it is offered the usual install of a new controller,
 //                     which burns it first (Switch Controller)
+//   driver            { check(port, manifest), install(port, manifest, onProgress) }
+//                     for a controller that isn't an ESP32 (avr-flasher.js);
+//                     it has no settings to choose about
+//   texts             { [i18n key]: other i18n key } where this device needs
+//                     other words
 export function startFlow(cfg) {
   const el = (id) => document.getElementById(id);
   const panel = el('flow-panel');
@@ -33,7 +38,12 @@ export function startFlow(cfg) {
   const differentBtn = el('check-different-btn');
   const legacyBtn = el('legacy-override-btn');
 
+  // This device's wording where it has one (cfg.texts).
+  const TD = (k) => T((cfg.texts && cfg.texts[k]) || k);
+
   let manifest = null;
+  let manifestLoaded;
+  const manifestReady = new Promise((r) => { manifestLoaded = r; });
   let port = null;
   let state = { kind: 'empty' };
   let resetChoice = false; // false = keep settings
@@ -78,12 +88,30 @@ export function startFlow(cfg) {
     port = p;
     resetChoice = false;
     setState({ kind: 'detecting' });
+    if (cfg.driver) {
+      setState(await checkWithDriver(p));
+      return;
+    }
     const next = stateFromResult(await identify(p));
     if (next.kind === 'flashUnreadable') {
       await diagnoseFlash();
       return;
     }
     setState(next);
+  }
+
+  // No answer from the expected chip: perhaps one of our ESP32 controllers.
+  async function checkWithDriver(p) {
+    await manifestReady; // a port allowed earlier is checked before the page has loaded it
+    try {
+      const found = await cfg.driver.check(p, manifest);
+      if (found) return found;
+    } catch (err) {
+      return { kind: 'installError', code: err.code || 'write', message: err.message || String(err) };
+    }
+    const result = await identify(p);
+    if (result && result.kind === 'improv') return { kind: 'wrongDevice', firmware: result.info.firmware };
+    return { kind: 'noResponse' };
   }
 
   // ---- flash voltage eFuse ---------------------------------------------------
@@ -152,6 +180,17 @@ export function startFlow(cfg) {
   // ---- install ------------------------------------------------------------
   async function install() {
     if (!manifest) return;
+    if (cfg.driver) {
+      const version = target();
+      try {
+        await cfg.driver.install(port, manifest, (p) => setState({ kind: 'installing', ...p }));
+      } catch (err) {
+        setState({ kind: 'installError', code: err.code || 'write', message: err.message || String(err) });
+        return;
+      }
+      setState({ kind: 'done', version, verified: true });
+      return;
+    }
     if (state.flashVoltage) {
       await fixFlashVoltage();
       return;
@@ -206,6 +245,7 @@ export function startFlow(cfg) {
     </div>`;
 
   function renderSettings() {
+    if (cfg.driver) return;
     const items = cfg.settingsKeys.map((k) => `<li>${T(k)}</li>`).join('');
     settingsBox.innerHTML = `
       <fieldset class="settings-choice">
@@ -271,7 +311,7 @@ export function startFlow(cfg) {
         const upToDate = state.version === v;
         visual.innerHTML = upToDate ? versionOk(state.version) : versionPair(state.version, v);
         title.textContent = T(upToDate ? 'flow.upToDate.title' : 'flow.updateAvailable.title');
-        desc.innerHTML = T(upToDate ? 'flow.upToDate.description' : 'flow.updateAvailable.description');
+        desc.innerHTML = TD(upToDate ? 'flow.upToDate.description' : 'flow.updateAvailable.description');
         primary.textContent = T(upToDate ? 'flow.upToDate.button' : 'flow.updateAvailable.button')
           .replace('{version}', `v${v}`);
         renderSettings();
@@ -282,7 +322,7 @@ export function startFlow(cfg) {
       case 'oldFirmware':
         visual.innerHTML = versionPair('?', v);
         title.textContent = T('flow.oldFirmware.title');
-        desc.innerHTML = T('flow.oldFirmware.description').replace('{expected}', expected);
+        desc.innerHTML = TD('flow.oldFirmware.description').replace('{expected}', expected);
         primary.textContent = T('flow.updateAvailable.button').replace('{version}', `v${v}`);
         renderSettings();
         differentBtn.hidden = false;
@@ -324,7 +364,7 @@ export function startFlow(cfg) {
         title.textContent = T('flow.noResponse.title');
         desc.innerHTML = T('flow.noResponse.description');
         primary.textContent = T('flow.noResponse.retryButton');
-        legacyBtn.hidden = false;
+        legacyBtn.hidden = Boolean(cfg.driver);
         legacyBtn.textContent = T('flow.noResponse.legacyButton');
         differentBtn.hidden = false;
         break;
@@ -356,8 +396,8 @@ export function startFlow(cfg) {
         visual.innerHTML = state.verified ? versionOk(state.version) : icon('✓', 'ok');
         title.textContent = T('flow.done.title').replace('{version}', `v${state.version}`);
         desc.innerHTML = [
-          T(state.verified ? 'flow.done.verified' : 'flow.done.unverified').replace('{version}', `v${state.version}`),
-          T(state.factory ? 'flow.done.settingsFactory'
+          TD(state.verified ? 'flow.done.verified' : 'flow.done.unverified').replace('{version}', `v${state.version}`),
+          TD(state.factory ? 'flow.done.settingsFactory'
             : state.resetSettings ? 'flow.done.settingsReset' : 'flow.done.settingsKept'),
         ].join(' ');
         primary.hidden = true;
@@ -434,6 +474,7 @@ export function startFlow(cfg) {
   return {
     setManifest(m) {
       manifest = m;
+      if (m) manifestLoaded();
       render();
     },
   };

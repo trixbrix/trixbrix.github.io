@@ -1,0 +1,29 @@
+{
+  "current": "2",
+  "versions": [
+    {
+      "version": "2",
+      "date": "2026-12-23",
+      "changelog": {
+        "en": "- Switches no longer move a second time under a longer train.\n- Barriers no longer rise while a train is still passing.\n- Barriers built mirrored, for left-hand traffic, can be turned to the other direction: hold the right button while plugging in the power. The steps are above on this page.\n",
+        "de": "- Weichen stellen sich unter einem l\u00e4ngeren Zug nicht mehr ein zweites Mal um.\n- Schranken heben sich nicht mehr, w\u00e4hrend noch ein Zug durchf\u00e4hrt.\n- Gespiegelt gebaute Schranken f\u00fcr Linksverkehr lassen sich umkehren: rechte Taste gedr\u00fcckt halten und den Strom anschlie\u00dfen. Die Schritte stehen oben auf dieser Seite.\n",
+        "fr": "- Les aiguillages ne bougent plus une seconde fois sous un train plus long.\n- Les barri\u00e8res ne se l\u00e8vent plus tant qu'un train passe encore.\n- Le sens des barri\u00e8res mont\u00e9es en miroir, pour la circulation \u00e0 gauche, peut \u00eatre invers\u00e9 : maintenez le bouton droit en branchant l'alimentation. Les \u00e9tapes sont plus haut sur cette page.\n",
+        "es": "- Los desv\u00edos ya no se mueven una segunda vez bajo un tren m\u00e1s largo.\n- Las barreras ya no suben mientras todav\u00eda pasa un tren.\n- Las barreras montadas en espejo, para circulaci\u00f3n por la izquierda, pueden invertirse: mant\u00e9n pulsado el bot\u00f3n derecho al conectar la alimentaci\u00f3n. Los pasos est\u00e1n m\u00e1s arriba en esta p\u00e1gina.\n",
+        "pl": "- Zwrotnice nie przestawiaj\u0105 si\u0119 ju\u017c drugi raz pod d\u0142u\u017cszym poci\u0105giem.\n- Zapory nie podnosz\u0105 si\u0119 ju\u017c, gdy poci\u0105g jeszcze przeje\u017cd\u017ca.\n- Zaporom zbudowanym lustrzanie, do ruchu lewostronnego, mo\u017cna odwr\u00f3ci\u0107 kierunek: przytrzymaj prawy przycisk przy pod\u0142\u0105czaniu zasilania. Kroki s\u0105 wy\u017cej na tej stronie.\n",
+        "nl": "- Wissels gaan niet meer een tweede keer om onder een langere trein.\n- Slagbomen gaan niet meer omhoog terwijl er nog een trein passeert.\n- Gespiegeld gebouwde slagbomen, voor links rijden, kun je omkeren: houd de rechterknop ingedrukt terwijl je de stroom aansluit. De stappen staan hierboven op deze pagina.\n"
+      }
+    },
+    {
+      "version": "1",
+      "date": "2023-09-07",
+      "changelog": {
+        "en": "- The firmware the controllers were sold with until December 2026.\n",
+        "de": "- Die Firmware, mit der die Controller bis Dezember 2026 verkauft wurden.\n",
+        "fr": "- Le firmware avec lequel les contr\u00f4leurs ont \u00e9t\u00e9 vendus jusqu'en d\u00e9cembre 2026.\n",
+        "es": "- El firmware con el que se vendieron los controladores hasta diciembre de 2026.\n",
+        "pl": "- Firmware, z kt\u00f3rym kontrolery by\u0142y sprzedawane do grudnia 2026.\n",
+        "nl": "- De firmware waarmee de controllers tot december 2026 zijn verkocht.\n"
+      }
+    }
+  ]
+}

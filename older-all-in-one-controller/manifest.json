@@ -1,0 +1,11 @@
+{
+  "name": "Trixbrix All-In-One Controller",
+  "version": "2",
+  "chip": "atmega328p",
+  "signature": [
+    30,
+    149,
+    15
+  ],
+  "baud": 38400
+}

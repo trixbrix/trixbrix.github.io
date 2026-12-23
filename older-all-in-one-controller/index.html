@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All-In-One Controller (two red buttons) — Trixbrix Software</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png">
+  <link rel="apple-touch-icon" href="../assets/logo.png">
+  <link rel="stylesheet" href="../assets/style.css?v=20261223a">
+  <script>
+    (function() {
+      var t = localStorage.getItem('trixbrix-theme');
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+    (function() {
+      if (!('serial' in navigator) || navigator.serial.__trixbrixWrapped) return;
+      var orig = navigator.serial.requestPort.bind(navigator.serial);
+      var espFilters = [
+        { usbVendorId: 0x10C4 },
+        { usbVendorId: 0x1A86 },
+        { usbVendorId: 0x0403 },
+        { usbVendorId: 0x303A },
+        { usbVendorId: 0x067B },
+      ];
+      navigator.serial.requestPort = function(opts) {
+        opts = opts || {};
+        var filters = (opts.filters && opts.filters.length) ? opts.filters.concat(espFilters) : espFilters;
+        return orig(Object.assign({}, opts, { filters: filters }));
+      };
+      navigator.serial.__trixbrixWrapped = true;
+    })();
+  </script>
+  <script src="../assets/i18n.js?v=20261223a" defer></script>
+  <script src="../assets/improv-detect.js?v=20261223a" defer></script>
+</head>
+<body>
+  <div class="top-controls">
+    <div class="lang-switcher">
+      <select id="lang-select" data-i18n-aria="lang.label" aria-label="Language" title="Language"></select>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" type="button" data-i18n-aria="theme.toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+  <main>
+    <a class="site-header" href="../" aria-label="Trixbrix Software home">
+      <img class="logo-mark" src="../assets/logo.png" alt="">
+      <span class="wordmark">Trixbrix<span class="sub" data-i18n="brand.sub">Software</span></span>
+    </a>
+
+    <a class="back-link" href="../" data-i18n="nav.allDevices">← All devices</a>
+
+    <section class="hero hero-product">
+      <div>
+        <span class="eyebrow" data-i18n="device.eyebrow">Firmware update</span>
+        <h1>All-In-One Controller</h1>
+        <div id="version" class="version-line" hidden></div>
+        <p class="tagline" data-i18n="device.old.tagline">The older controller with two red buttons. It moves switches, signals and barriers by hand or with train detectors, without a remote.</p>
+      </div>
+      <img class="hero-image" src="./product.webp" alt="All-In-One Controller with two red buttons" loading="lazy">
+    </section>
+
+    <div id="browser-warning" class="banner" hidden>
+      <h3 data-i18n="browser.heading">This browser can't update devices</h3>
+      <p data-i18n="browser.body">The update tool only works in Google Chrome or Microsoft Edge. Please open this page in one of those, then come back here.</p>
+    </div>
+
+    <section class="flow-panel" id="flow-panel" data-state="empty">
+      <div class="flow-visual" id="flow-visual" aria-hidden="true"></div>
+      <h2 class="flow-title" id="flow-title">Connect your device</h2>
+      <p class="flow-description" id="flow-description"></p>
+      <div class="flow-settings" id="flow-settings" hidden></div>
+
+      <div class="flow-actions">
+        <button id="install-btn" class="btn-install" type="button">Connect &amp; check</button>
+        <a class="btn-install link-as-button" id="goto-other-btn" hidden></a>
+      </div>
+
+      <div class="flow-secondary">
+        <button class="btn-secondary" id="check-different-btn" type="button" hidden></button>
+        <button class="btn-secondary" id="legacy-override-btn" type="button" hidden></button>
+      </div>
+
+      <p class="flow-tip" id="flow-tip" hidden></p>
+    </section>
+
+    <h2 data-i18n="old.direction.heading">Barriers built mirrored, for left-hand traffic</h2>
+    <p data-i18n="old.direction.body">If the barriers rise when they should fall, turn their direction around. This needs firmware v2.</p>
+    <ol>
+      <li data-i18n="old.direction.step1">Unplug the power from the controller. Keep fingers and trains away from the barriers.</li>
+      <li data-i18n-html="old.direction.step2">Hold the <strong>right</strong> red button and plug the power back in.</li>
+      <li data-i18n-html="old.direction.step3">Release the button once the LEDs have blinked <strong>4 times</strong>. The controller remembers the direction.</li>
+    </ol>
+    <p data-i18n-html="old.direction.back">To return to the standard direction, do the same with the <strong>left</strong> button: 2 blinks. The direction applies to all barriers connected to the controller.</p>
+
+    <h2 data-i18n="versions.heading">Version history</h2>
+    <div id="versions" class="versions"><p class="muted" data-i18n="versions.loading">Loading…</p></div>
+
+    <footer>
+      <p><span data-i18n="footer.madeBy">Made by</span> <a href="https://www.trixbrix.eu" rel="noopener">Trixbrix</a></p>
+      <p><a href="../" data-i18n="footer.allDevices">All devices</a></p>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { startFlow } from '../assets/device-page.js?v=20261223a';
+    import { avrDriver } from '../assets/avr-flasher.js?v=20261223a';
+
+    if (!('serial' in navigator)) {
+      document.getElementById('browser-warning').hidden = false;
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('trixbrix-theme', 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('trixbrix-theme', 'dark');
+      }
+    });
+
+    const versionsEl = document.getElementById('versions');
+    const versionTag = document.getElementById('version');
+
+
+    const T = (k) => (window.__T__ ? window.__T__(k) : k);
+
+    let versionsData = null;
+    let manifestData = null;
+
+    const manifestUrl = new URL('./manifest.json', location.href).toString();
+    const flow = startFlow({
+      expectedLabel: 'All-In-One Controller (two red buttons)',
+      otherPages: {
+        'Trixbrix All-In-One Controller 2.0': { path: '../all-in-one-controller/', label: 'All-In-One Controller 2.0' },
+        'Trixbrix Switch Controller':         { path: '../switch-controller/',     label: 'Switch Controller for Original Lego Switches' },
+      },
+      driver: avrDriver({
+        manifestUrl,
+        versions: () => ((versionsData && versionsData.versions) || []).map((v) => v.version),
+      }),
+      texts: {
+        'flow.updateAvailable.description': 'old.update.description',
+        'flow.oldFirmware.description': 'old.oldFirmware.description',
+        'flow.done.verified': 'old.done.verified',
+        'flow.done.settingsKept': 'old.done.settings',
+      },
+      manifestUrl,
+    });
+
+
+    function pickChangelog(cl) {
+      // cl can be a string (legacy) or a {lang: text} map. Pick current lang, fallback to en.
+      if (!cl) return '';
+      if (typeof cl === 'string') return cl;
+      const lang = document.documentElement.lang || 'en';
+      return cl[lang] || cl.en || Object.values(cl)[0] || '';
+    }
+
+    function renderVersions() {
+      if (!versionsData || !versionsData.versions || versionsData.versions.length === 0) {
+        versionsEl.innerHTML = `<p class="muted">${T('versions.empty')}</p>`;
+        return;
+      }
+      versionsEl.innerHTML = versionsData.versions.map(v => {
+        const isCurrent = manifestData && v.version === manifestData.version;
+        const dateStr = v.date ? `<span class="when">${v.date}</span>` : '';
+        const tag = isCurrent ? `<span class="version-pill">${T('versions.current')}</span>` : '';
+        const text = pickChangelog(v.changelog);
+        const body = text && text.trim()
+          ? window.marked.parse(text)
+          : `<p class="muted">${T('versions.noNotes')}</p>`;
+        return `<article class="version">
+          <header><h3>v${v.version}</h3>${dateStr}${tag}</header>
+          <div class="changelog">${body}</div>
+        </article>`;
+      }).join('');
+    }
+
+    try {
+      const [{ marked }, manifest, history] = await Promise.all([
+        import('https://cdn.jsdelivr.net/npm/marked@12/+esm'),
+        fetch('./manifest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
+        fetch('./versions.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
+      ]);
+      window.marked = marked;
+      manifestData = manifest;
+      versionsData = history;
+      const cur = (history && history.versions && history.versions[0]) || null;
+      if (cur) {
+        const datePart = cur.date ? `<span class="sep">·</span><span>${cur.date}</span>` : '';
+        versionTag.innerHTML = `<span class="chip chip-version"><span class="v">v${cur.version}</span>${datePart}</span>`;
+        versionTag.hidden = false;
+      }
+      renderVersions();
+      flow.setManifest(manifest);
+      document.addEventListener('i18n:changed', renderVersions);
+    } catch (e) {
+      versionsEl.innerHTML = `<p class="muted">${T('versions.error')} ${e.message}</p>`;
+    }
+  </script>
+</body>
+</html>

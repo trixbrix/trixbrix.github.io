@@ -1,0 +1,1 @@
+- De firmware waarmee de controllers tot december 2026 zijn verkocht.

@@ -1,0 +1,3 @@
+- Les aiguillages ne bougent plus une seconde fois sous un train plus long.
+- Les barrières ne se lèvent plus tant qu'un train passe encore.
+- Le sens des barrières montées en miroir, pour la circulation à gauche, peut être inversé : maintenez le bouton droit en branchant l'alimentation. Les étapes sont plus haut sur cette page.

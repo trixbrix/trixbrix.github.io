@@ -1,0 +1,1 @@
+- El firmware con el que se vendieron los controladores hasta diciembre de 2026.

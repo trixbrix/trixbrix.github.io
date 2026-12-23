@@ -1,0 +1,8 @@
+{
+  "name": "All-In-One Controller",
+  "description": "The older controller with two red buttons, for switches, signals and barriers with train detectors.",
+  "chip": "atmega328p",
+  "usb": "micro-usb",
+  "i18n_key": "old",
+  "source_repo": "../All-In-One_Controller_2.0"
+}

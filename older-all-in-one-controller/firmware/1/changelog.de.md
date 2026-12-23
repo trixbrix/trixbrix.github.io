@@ -1,0 +1,1 @@
+- Die Firmware, mit der die Controller bis Dezember 2026 verkauft wurden.

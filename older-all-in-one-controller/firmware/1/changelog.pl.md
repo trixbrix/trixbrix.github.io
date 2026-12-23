@@ -1,0 +1,1 @@
+- Firmware, z którym kontrolery były sprzedawane do grudnia 2026.
