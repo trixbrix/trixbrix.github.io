@@ -1,6 +1,6 @@
 {
   "name": "Trixbrix All-In-One Controller",
-  "version": "2",
+  "version": "3",
   "chip": "atmega328p",
   "signature": [
     30,

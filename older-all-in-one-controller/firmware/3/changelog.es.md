@@ -1,0 +1,1 @@
+- Las barreras ahora suben solas al encender el controlador, aunque estuvieran bajadas al cortar la corriente o al cambiar el sentido.

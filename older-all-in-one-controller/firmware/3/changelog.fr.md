@@ -1,0 +1,1 @@
+- Les barrières se lèvent maintenant d'elles-mêmes à la mise sous tension du contrôleur, même si elles étaient baissées lors de la coupure du courant ou du changement de sens.

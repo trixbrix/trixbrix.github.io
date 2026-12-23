@@ -1,0 +1,1 @@
+- Die Schranken gehen beim Einschalten des Controllers jetzt von selbst hoch, auch wenn sie beim Trennen vom Strom oder beim Ändern der Richtung unten waren.

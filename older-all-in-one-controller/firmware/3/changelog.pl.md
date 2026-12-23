@@ -1,0 +1,1 @@
+- Po włączeniu kontrolera zapory same się podnoszą, także wtedy, gdy były opuszczone przy odłączeniu zasilania albo zmianie kierunku.

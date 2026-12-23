@@ -1,0 +1,1 @@
+- The barriers now go up by themselves when the controller is switched on, even if they were down when the power was cut or the direction was changed.

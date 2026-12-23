@@ -91,7 +91,7 @@ python3 -m http.server 8000
 
 ### The older All-In-One Controller (ATmega328P)
 
-`older-all-in-one-controller/` is the controller with two red buttons. It isn't an ESP32: `assets/avr-flasher.js` talks to its bootloader (Optiboot, STK500 v1, 38400 baud). It can't report its version, so the page compares its memory with every published `firmware.bin`; keep the old ones. The source is `trixbrix/All-In-One_Controller_2.0` ("2.0" there is a board revision, not the product). Publish with:
+`older-all-in-one-controller/` is the controller with two red buttons. It isn't an ESP32: `assets/avr-flasher.js` talks to its bootloader (Optiboot, STK500 v1, 38400 baud). It can't report its version, so the page compares its memory with every published `firmware.bin`; keep the old ones. The source is `trixbrix/all-in-one-controller-old-atmega328p`. Publish with:
 
 ```bash
 ./scripts/publish-avr-device.sh older-all-in-one-controller <n> ../All-In-One_Controller_2.0

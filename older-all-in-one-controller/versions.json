@@ -1,6 +1,18 @@
 {
-  "current": "2",
+  "current": "3",
   "versions": [
+    {
+      "version": "3",
+      "date": "2026-12-23",
+      "changelog": {
+        "en": "- The barriers now go up by themselves when the controller is switched on, even if they were down when the power was cut or the direction was changed.\n",
+        "pl": "- Po w\u0142\u0105czeniu kontrolera zapory same si\u0119 podnosz\u0105, tak\u017ce wtedy, gdy by\u0142y opuszczone przy od\u0142\u0105czeniu zasilania albo zmianie kierunku.\n",
+        "de": "- Die Schranken gehen beim Einschalten des Controllers jetzt von selbst hoch, auch wenn sie beim Trennen vom Strom oder beim \u00c4ndern der Richtung unten waren.\n",
+        "fr": "- Les barri\u00e8res se l\u00e8vent maintenant d'elles-m\u00eames \u00e0 la mise sous tension du contr\u00f4leur, m\u00eame si elles \u00e9taient baiss\u00e9es lors de la coupure du courant ou du changement de sens.\n",
+        "es": "- Las barreras ahora suben solas al encender el controlador, aunque estuvieran bajadas al cortar la corriente o al cambiar el sentido.\n",
+        "nl": "- De slagbomen gaan nu vanzelf omhoog als de controller wordt ingeschakeld, ook als ze omlaag stonden toen de stroom werd uitgeschakeld of de richting werd gewijzigd.\n"
+      }
+    },
     {
       "version": "2",
       "date": "2026-12-23",

@@ -1,0 +1,1 @@
+- De slagbomen gaan nu vanzelf omhoog als de controller wordt ingeschakeld, ook als ze omlaag stonden toen de stroom werd uitgeschakeld of de richting werd gewijzigd.
