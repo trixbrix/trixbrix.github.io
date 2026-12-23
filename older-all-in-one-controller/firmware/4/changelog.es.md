@@ -1,0 +1,1 @@
+- La circulación por la izquierda ya no necesita destornillador: las barreras bajan hacia el otro lado al poner el brazo al revés. Los pasos están más arriba en esta página. Si con la v2 o la v3 elegiste el otro sentido, quita el brazo antes de instalar esta versión.

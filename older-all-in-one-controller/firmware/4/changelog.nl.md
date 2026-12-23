@@ -1,0 +1,1 @@
+- Voor links rijden is geen schroevendraaier meer nodig: de slagbomen gaan naar de andere kant omlaag als je de arm andersom plaatst. De stappen staan hoger op deze pagina. Had je met v2 of v3 de andere richting ingesteld, haal de arm er dan af voordat je deze versie installeert.

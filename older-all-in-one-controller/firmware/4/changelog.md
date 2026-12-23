@@ -1,0 +1,1 @@
+- Left-hand traffic no longer needs a screwdriver: the barriers come down on the other side once the arm is put on the other way up. The steps are above on this page. If you set the other direction with v2 or v3, take the arm off before you install this version.

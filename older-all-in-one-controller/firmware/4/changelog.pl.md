@@ -1,0 +1,1 @@
+- Ruch lewostronny nie wymaga już śrubokręta: zapory opadają na drugą stronę, gdy ramię założy się odwrotnie. Kroki są wyżej na tej stronie. Jeśli w v2 lub v3 był ustawiony odwrócony kierunek, zdejmij ramię przed instalacją tej wersji.

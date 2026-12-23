@@ -1,6 +1,18 @@
 {
-  "current": "3",
+  "current": "4",
   "versions": [
+    {
+      "version": "4",
+      "date": "2026-12-23",
+      "changelog": {
+        "en": "- Left-hand traffic no longer needs a screwdriver: the barriers come down on the other side once the arm is put on the other way up. The steps are above on this page. If you set the other direction with v2 or v3, take the arm off before you install this version.\n",
+        "pl": "- Ruch lewostronny nie wymaga ju\u017c \u015brubokr\u0119ta: zapory opadaj\u0105 na drug\u0105 stron\u0119, gdy rami\u0119 za\u0142o\u017cy si\u0119 odwrotnie. Kroki s\u0105 wy\u017cej na tej stronie. Je\u015bli w v2 lub v3 by\u0142 ustawiony odwr\u00f3cony kierunek, zdejmij rami\u0119 przed instalacj\u0105 tej wersji.\n",
+        "de": "- F\u00fcr Linksverkehr braucht es keinen Schraubendreher mehr: Die Schranken senken sich zur anderen Seite, wenn der Arm andersherum aufgesteckt wird. Die Schritte stehen weiter oben auf dieser Seite. Wenn du mit v2 oder v3 die andere Richtung eingestellt hast, zieh den Arm ab, bevor du diese Version installierst.\n",
+        "fr": "- La circulation \u00e0 gauche ne demande plus de tournevis : les barri\u00e8res s'abaissent de l'autre c\u00f4t\u00e9 une fois le bras remis dans l'autre sens. Les \u00e9tapes sont plus haut sur cette page. Si vous aviez choisi l'autre sens avec la v2 ou la v3, retirez le bras avant d'installer cette version.\n",
+        "es": "- La circulaci\u00f3n por la izquierda ya no necesita destornillador: las barreras bajan hacia el otro lado al poner el brazo al rev\u00e9s. Los pasos est\u00e1n m\u00e1s arriba en esta p\u00e1gina. Si con la v2 o la v3 elegiste el otro sentido, quita el brazo antes de instalar esta versi\u00f3n.\n",
+        "nl": "- Voor links rijden is geen schroevendraaier meer nodig: de slagbomen gaan naar de andere kant omlaag als je de arm andersom plaatst. De stappen staan hoger op deze pagina. Had je met v2 of v3 de andere richting ingesteld, haal de arm er dan af voordat je deze versie installeert.\n"
+      }
+    },
     {
       "version": "3",
       "date": "2026-12-23",

@@ -1,0 +1,1 @@
+- La circulation à gauche ne demande plus de tournevis : les barrières s'abaissent de l'autre côté une fois le bras remis dans l'autre sens. Les étapes sont plus haut sur cette page. Si vous aviez choisi l'autre sens avec la v2 ou la v3, retirez le bras avant d'installer cette version.

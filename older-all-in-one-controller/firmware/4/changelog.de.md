@@ -1,0 +1,1 @@
+- Für Linksverkehr braucht es keinen Schraubendreher mehr: Die Schranken senken sich zur anderen Seite, wenn der Arm andersherum aufgesteckt wird. Die Schritte stehen weiter oben auf dieser Seite. Wenn du mit v2 oder v3 die andere Richtung eingestellt hast, zieh den Arm ab, bevor du diese Version installierst.
