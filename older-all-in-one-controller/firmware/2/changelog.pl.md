@@ -1,3 +1,4 @@
 - Zwrotnice nie przestawiają się już drugi raz pod dłuższym pociągiem.
 - Zapory nie podnoszą się już, gdy pociąg jeszcze przejeżdża.
+- Zapory podniesione prawym przyciskiem zaraz po przejeździe pociągu nie opadają już same.
 - Zaporom zbudowanym lustrzanie, do ruchu lewostronnego, można odwrócić kierunek: przytrzymaj prawy przycisk przy podłączaniu zasilania. Kroki są wyżej na tej stronie.

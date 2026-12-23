@@ -1,3 +1,4 @@
 - Wissels gaan niet meer een tweede keer om onder een langere trein.
 - Slagbomen gaan niet meer omhoog terwijl er nog een trein passeert.
+- Slagbomen die je vlak na een trein met de rechterknop omhoog doet, gaan niet meer vanzelf omlaag.
 - Gespiegeld gebouwde slagbomen, voor links rijden, kun je omkeren: houd de rechterknop ingedrukt terwijl je de stroom aansluit. De stappen staan hierboven op deze pagina.

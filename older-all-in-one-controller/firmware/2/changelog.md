@@ -1,3 +1,4 @@
 - Switches no longer move a second time under a longer train.
 - Barriers no longer rise while a train is still passing.
+- Barriers raised with the right button just after a train no longer fall again by themselves.
 - Barriers built mirrored, for left-hand traffic, can be turned to the other direction: hold the right button while plugging in the power. The steps are above on this page.

@@ -1,3 +1,4 @@
 - Weichen stellen sich unter einem längeren Zug nicht mehr ein zweites Mal um.
 - Schranken heben sich nicht mehr, während noch ein Zug durchfährt.
+- Schranken, die gleich nach einem Zug mit der rechten Taste gehoben werden, senken sich nicht mehr von selbst.
 - Gespiegelt gebaute Schranken für Linksverkehr lassen sich umkehren: rechte Taste gedrückt halten und den Strom anschließen. Die Schritte stehen oben auf dieser Seite.

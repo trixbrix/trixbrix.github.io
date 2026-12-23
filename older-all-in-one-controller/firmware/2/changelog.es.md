@@ -1,3 +1,4 @@
 - Los desvíos ya no se mueven una segunda vez bajo un tren más largo.
 - Las barreras ya no suben mientras todavía pasa un tren.
+- Las barreras subidas con el botón derecho justo después de un tren ya no vuelven a bajar solas.
 - Las barreras montadas en espejo, para circulación por la izquierda, pueden invertirse: mantén pulsado el botón derecho al conectar la alimentación. Los pasos están más arriba en esta página.
