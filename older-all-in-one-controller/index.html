@@ -6,7 +6,7 @@
   <title>All-In-One Controller (two red buttons) — Trixbrix Software</title>
   <link rel="icon" type="image/png" href="../assets/logo.png">
   <link rel="apple-touch-icon" href="../assets/logo.png">
-  <link rel="stylesheet" href="../assets/style.css?v=20261223b">
+  <link rel="stylesheet" href="../assets/style.css?v=20261223c">
   <script>
     (function() {
       var t = localStorage.getItem('trixbrix-theme');
@@ -30,8 +30,8 @@
       navigator.serial.__trixbrixWrapped = true;
     })();
   </script>
-  <script src="../assets/i18n.js?v=20261223b" defer></script>
-  <script src="../assets/improv-detect.js?v=20261223b" defer></script>
+  <script src="../assets/i18n.js?v=20261223c" defer></script>
+  <script src="../assets/improv-detect.js?v=20261223c" defer></script>
 </head>
 <body>
   <div class="top-controls">
@@ -107,8 +107,8 @@
   </main>
 
   <script type="module">
-    import { startFlow } from '../assets/device-page.js?v=20261223b';
-    import { avrDriver } from '../assets/avr-flasher.js?v=20261223b';
+    import { startFlow } from '../assets/device-page.js?v=20261223c';
+    import { avrDriver } from '../assets/avr-flasher.js?v=20261223c';
 
     if (!('serial' in navigator)) {
       document.getElementById('browser-warning').hidden = false;
@@ -146,6 +146,8 @@
         versions: () => ((versionsData && versionsData.versions) || []).map((v) => v.version),
       }),
       texts: {
+        'install.tip': 'old.early.tip',
+        'flow.noResponse.description': 'old.early.noResponse',
         'flow.updateAvailable.description': 'old.update.description',
         'flow.oldFirmware.description': 'old.oldFirmware.description',
         'flow.done.verified': 'old.done.verified',

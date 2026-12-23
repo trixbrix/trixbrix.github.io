@@ -295,7 +295,7 @@ export function startFlow(cfg) {
         title.textContent = T('flow.initial.title');
         desc.innerHTML = T('flow.initial.description');
         primary.textContent = T('flow.initial.button');
-        tip.innerHTML = T('install.tip');
+        tip.innerHTML = TD('install.tip');
         tip.hidden = false;
         break;
 
@@ -362,7 +362,7 @@ export function startFlow(cfg) {
       case 'noResponse':
         visual.innerHTML = icon('?', 'warn');
         title.textContent = T('flow.noResponse.title');
-        desc.innerHTML = T('flow.noResponse.description');
+        desc.innerHTML = TD('flow.noResponse.description');
         primary.textContent = T('flow.noResponse.retryButton');
         legacyBtn.hidden = Boolean(cfg.driver);
         legacyBtn.textContent = T('flow.noResponse.legacyButton');
